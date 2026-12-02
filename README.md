@@ -68,8 +68,21 @@ requirements.txt librerías de Python necesarias
 notebooks/
   01_datos_exploracion_limpieza.ipynb   carga, EDA y limpieza (descarga el CSV solo)
   02_modelado_evaluacion.ipynb          baseline, modelos, evaluación y análisis de errores
+  03_uso_real_monitoreo_riesgos.ipynb   uso real, monitoreo, reentrenamiento y riesgos
 data/            se crea al correr el notebook; no se sube al repo
-presentaciones/  presentación técnica y no técnica (más adelante)
+presentaciones/
+  presentacion_tecnica.pptx   10 min, apartados 3 y 4 (con notas del orador)
+  presentacion_cliente.pptx   5 min, para el cliente no técnico (apartado 5)
 ```
 
 Para correrlo: `pip install -r requirements.txt` y abrir el notebook desde la carpeta `notebooks/` (o en Google Colab).
+
+## 5. Resultados principales
+
+| Modelo (test: junio, propiedades nuevas) | Error % mediano | Dentro de ±20% |
+|---|---|---|
+| Baseline: m² mediano del barrio × superficie | 17,8% | 56% |
+| Regresión lineal (Ridge) sobre log(precio) | 17,6% | 56% |
+| **Gradient Boosting sobre log(precio)** | **14,2%** | **65%** |
+
+El modelo elegido se entrega con un rango (0,75 a 1,28 veces el valor sugerido) que cubrió el 79% de los precios de junio.
