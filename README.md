@@ -67,6 +67,7 @@ README.md        este documento
 requirements.txt librerías de Python necesarias
 notebooks/
   01_datos_exploracion_limpieza.ipynb   carga, EDA y limpieza (descarga el CSV solo)
+  02_modelado_evaluacion.ipynb          baseline, modelos, evaluación y análisis de errores
 data/            se crea al correr el notebook; no se sube al repo
 presentaciones/  presentación técnica y no técnica (más adelante)
 ```
