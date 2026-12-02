@@ -60,10 +60,15 @@ El CSV no se sube al repo (pesa demasiado); el notebook lo va a descargar desde 
 8. **Análisis de errores:** por barrio, tipo de propiedad y rango de precio (¿falla más en propiedades caras o en barrios con pocos avisos?).
 9. **Uso real y riesgos:** cómo llegan avisos nuevos, qué monitorear (cambio del precio del m², del tipo de cambio), cuándo reentrenar, y riesgos como reforzar precios inflados o tasar mal barrios con pocos datos.
 
-## 4. Estructura del repo (a medida que avancemos)
+## 4. Estructura del repo
 
 ```
 README.md        este documento
-notebooks/       notebook reproducible del TP (próximo paso)
-presentaciones/  presentación técnica y no técnica
+requirements.txt librerías de Python necesarias
+notebooks/
+  01_datos_exploracion_limpieza.ipynb   carga, EDA y limpieza (descarga el CSV solo)
+data/            se crea al correr el notebook; no se sube al repo
+presentaciones/  presentación técnica y no técnica (más adelante)
 ```
+
+Para correrlo: `pip install -r requirements.txt` y abrir el notebook desde la carpeta `notebooks/` (o en Google Colab).
