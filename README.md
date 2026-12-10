@@ -1,6 +1,6 @@
 # TP Final ML: Tasación de departamentos en venta en CABA
 
-Trabajo final de Aprendizaje Automático (2026 Q2). Este documento define el problema y el dataset. Es el paso 1: todavía no hay notebook.
+Trabajo final de Aprendizaje Automático (2026 Q2). Este documento resume el problema, el dataset, la metodología y los resultados. El detalle está en los notebooks.
 
 ## 1. Contexto y problema
 
@@ -38,7 +38,7 @@ El CSV no se sube al repo (pesa demasiado); el notebook lo va a descargar desde 
 - 57 barrios. Los que más avisos tienen: Palermo, Belgrano, Caballito, Recoleta, Almagro.
 - Precio mediano de venta: USD 129.900. Precio mediano por m² cubierto: ~USD 2.400.
 - **Problemas de calidad a tratar:**
-  - ~70% de los avisos de venta no informa superficie. Es la variable más importante, así que trabajamos con los que sí la tienen y lo discutimos como sesgo (¿son distintos los avisos sin superficie?).
+  - ~67% de los avisos de venta no informa superficie. Es la variable más importante, así que trabajamos con los que sí la tienen y lo discutimos como sesgo (¿son distintos los avisos sin superficie?).
   - Hay valores absurdos (por ejemplo USD 2/m² o USD 260.000/m², superficies cubiertas mayores a la total): hay que filtrar outliers con un criterio justificado.
   - ~4.900 avisos parecen repetidos (misma ubicación, precio y superficie): la misma propiedad publicada por varias inmobiliarias. Hay que deduplicar para que no aparezca en train y test a la vez.
   - El precio es el **de publicación**, no el de cierre. El modelo aprende "a cuánto se publica", que es justamente la decisión que queremos apoyar, pero hay que decirlo como limitación.
@@ -53,11 +53,11 @@ El CSV no se sube al repo (pesa demasiado); el notebook lo va a descargar desde 
 1. **Filtrado:** CABA, venta, USD, Departamento / PH / Casa, con superficie informada. Deduplicar avisos.
 2. **EDA para decidir:** distribución del precio (muy asimétrica, por eso usar log), precio por m² según barrio y tipo, relación con superficie y ambientes, faltantes.
 3. **Limpieza:** outliers por precio/m² y superficie con umbrales justificados; imputación simple de ambientes/baños si hace falta.
-4. **Separación train/test temporal:** entrenar con enero a mayo y evaluar con junio. Imita el uso real (el modelo tasa propiedades que aparecen después de entrenarlo).
+4. **Separación temporal:** para elegir modelos, entrenar con enero a abril y validar con mayo; para la evaluación final, entrenar con enero a mayo y evaluar una sola vez con junio. Imita el uso real (el modelo tasa propiedades que aparecen después de entrenarlo). En validación y test se sacan las propiedades ya publicadas en los meses de entrenamiento.
 5. **Baseline:** mediana del precio por m² del barrio (y tipo) por la superficie. Es la regla que usaría un tasador sin ML.
-6. **Modelos:** regresión lineal sobre log(precio) (interpretable) y un modelo de árboles (Random Forest o Gradient Boosting), solo si mejora claramente al lineal.
-7. **Métricas:** error absoluto mediano en USD, error porcentual mediano y **% de tasaciones dentro de ±10%** del precio publicado (la métrica que le importa al tasador).
-8. **Análisis de errores:** por barrio, tipo de propiedad y rango de precio (¿falla más en propiedades caras o en barrios con pocos avisos?).
+6. **Modelos:** regresión lineal sobre log(precio) (interpretable) y Gradient Boosting, solo si mejora claramente al lineal. Variables e hiperparámetros (tamaño de los árboles) se eligen con el set de validación.
+7. **Métricas:** error porcentual mediano (principal), **% de tasaciones dentro de ±20%** del precio publicado (la más fácil de comunicar), % dentro de ±10% y error absoluto mediano en USD.
+8. **Análisis de errores:** por barrio, tipo de propiedad y rango del valor sugerido (¿falla más en propiedades caras o en barrios con pocos avisos?).
 9. **Uso real y riesgos:** cómo llegan avisos nuevos, qué monitorear (cambio del precio del m², del tipo de cambio), cuándo reentrenar, y riesgos como reforzar precios inflados o tasar mal barrios con pocos datos.
 
 ## 4. Estructura del repo
@@ -66,6 +66,7 @@ El CSV no se sube al repo (pesa demasiado); el notebook lo va a descargar desde 
 README.md        este documento
 requirements.txt librerías de Python necesarias
 notebooks/
+  modelo.py                             código compartido por los notebooks 02 y 03
   01_datos_exploracion_limpieza.ipynb   carga, EDA y limpieza (descarga el CSV solo)
   02_modelado_evaluacion.ipynb          baseline, modelos, evaluación y análisis de errores
   03_uso_real_monitoreo_riesgos.ipynb   uso real, monitoreo, reentrenamiento y riesgos
@@ -79,10 +80,10 @@ Para correrlo: `pip install -r requirements.txt` y abrir el notebook desde la ca
 
 ## 5. Resultados principales
 
-| Modelo (test: junio, propiedades nuevas) | Error % mediano | Dentro de ±20% |
-|---|---|---|
-| Baseline: m² mediano del barrio × superficie | 17,8% | 56% |
-| Regresión lineal (Ridge) sobre log(precio) | 17,6% | 56% |
-| **Gradient Boosting sobre log(precio)** | **14,2%** | **65%** |
+| Modelo (test: junio, propiedades nuevas) | Error % mediano | Dentro de ±20% | Error mediano USD |
+|---|---|---|---|
+| Baseline: m² mediano del barrio × superficie | 17,8% | 56% | 25.000 |
+| Regresión lineal (Ridge) sobre log(precio) | 17,6% | 56% | 24.300 |
+| **Gradient Boosting sobre log(precio)** | **12,5%** | **68%** | **17.900** |
 
-El modelo elegido se entrega con un rango (0,75 a 1,28 veces el valor sugerido) que cubrió el 79% de los precios de junio.
+El modelo elegido (Gradient Boosting con árboles de hasta 511 hojas, coordenadas rotadas y distancia al centro, promedio de 5 semillas) se eligió con el set de validación y se evaluó una sola vez en junio. Se entrega con un rango (0,76 a 1,31 veces el valor sugerido) que cubrió el 80% de los precios de junio.
